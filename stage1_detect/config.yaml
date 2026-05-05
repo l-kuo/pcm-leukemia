@@ -1,0 +1,33 @@
+# =============================================================================
+# Leukemia Cell Detector — Step 1 Config
+# Binary detection: white_cell (class 0) vs other (class 1)
+# Models: 'yolo11m' or 'deim'
+# =============================================================================
+
+model:
+  name: yolo11m         # 'yolo11m' or 'deim'
+  pretrained: true      # Load COCO-pretrained weights
+
+# -----------------------------------------------------------------------------
+training:
+  epochs: 100
+  batch_size: 16
+  img_size: 640
+  lr: 1.0e-4
+  momentum: 0.937       # Used by YOLO (SGD); DEIM uses AdamW and ignores this
+  weight_decay: 5.0e-4
+  num_workers: 8
+  experiment_name: detector_yolo11m_ep100
+
+# -----------------------------------------------------------------------------
+data:
+  # Detection CSV columns: image_path, x1, y1, x2, y2, class_name
+  #   image_path : path to the full (uncropped) slide image
+  #   x1,y1,x2,y2: absolute pixel bounding box in the full image
+  #   class_name : any WBC type name (→ white_cell) or 'other'
+  # NOTE: Use full slide images, NOT the 100px-padded crops from classification.
+  train_csv: ../../detection_train.csv
+  test_csv: null            # null → auto-split train_csv by image; set path to use a fixed val set
+  test_size: 0.2
+  seed: 42
+  work_dir: ./detector_data # Directory where YOLO / COCO formatted data is written

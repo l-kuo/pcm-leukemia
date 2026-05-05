@@ -1,0 +1,81 @@
+# =============================================================================
+# Leukemia Cell Classification — Unified Config
+# Edit this file to control training and evaluation.
+# Paths are relative to the stage2_classify/ directory.
+# =============================================================================
+
+model:
+  name: dinobloom          # 'dinobloom' or 'resnet50'
+  num_classes: 8
+
+  # DinoBloom-specific settings (ignored when name = 'resnet50')
+  variant: b               # 's' | 'b' | 'l' | 'g'
+  pretrained: true         # Load DinoBloom weights from HuggingFace
+
+  freeze_backbone: false   # true = linear probe; false = full fine-tune
+  weights: null            # Path to a saved .pth checkpoint (null = none)
+
+# -----------------------------------------------------------------------------
+training:
+  epochs: 50
+  batch_size: 64
+  lr: 1.0e-5
+  momentum: 0.9
+  weight_decay: 1.0e-4
+  num_workers: 8
+  pin_memory: true
+
+  # Data split (used only when test_csv is null)
+  test_size: 0.2
+  seed: 42
+
+  # Data paths (CSV files with columns: crop_filename, class_id, class_name, original_image)
+  train_csv: ../../train_cropped_100px_padding.csv
+  test_csv: null           # If set, used as validation set instead of random split
+
+  # Logging / checkpoint directory names
+  experiment_name: dinobloom_lr1e-5_epochs50
+  dataset_name: PCM-Leukemia
+
+# -----------------------------------------------------------------------------
+augmentation:
+  zoom_out: false
+  zoom_out_params:
+    side_range: [1.0, 1.5]
+    fill: 0.9
+    p: 0.2
+
+  horizontal_flip: false
+  vertical_flip: false
+
+  rotation: false
+  rotation_degrees: 180
+
+  affine: false
+  affine_params:
+    translate: [0.1, 0.1]
+    scale: null
+
+  blur: false
+  blur_params:
+    kernel_size: 5
+    sigma: [0.1, 2.0]
+
+  grayscale: false
+  grayscale_prob: 0.1
+
+  color_jitter: false
+  color_jitter_params:
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    hue: 0.05
+
+  image_size: 224
+
+# -----------------------------------------------------------------------------
+evaluation:
+  weights: null            # Required: path to .pth checkpoint for test.py
+  test_csv: ../../ALLIDB_100px.csv
+  classes_file: classes.txt
+  output_dir: results      # Directory where confusion matrix PNG is saved

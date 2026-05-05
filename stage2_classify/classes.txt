@@ -1,0 +1,8 @@
+lymphocyte
+neutrophil
+basophil
+eosinophil
+lymphoblast
+monocyte
+myeloblast_AML
+myeloblast_APL
